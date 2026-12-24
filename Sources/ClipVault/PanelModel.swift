@@ -278,6 +278,38 @@ final class PanelModel {
         }
     }
 
+    /// Open image in a full-size floating viewer window.
+    func viewFullImage(hash: String) {
+        let url = service.blobURL(hash)
+        guard let image = NSImage(contentsOf: url) else { return }
+        
+        // Create a floating panel that doesn't take keyboard focus
+        let window = NSPanel(
+            contentRect: NSRect(x: 0, y: 0, width: min(image.size.width, 1200), height: min(image.size.height, 800)),
+            styleMask: [.titled, .closable, .resizable, .fullSizeContentView, .nonactivatingPanel],
+            backing: .buffered,
+            defer: false
+        )
+        window.title = "查看原图"
+        window.titlebarAppearsTransparent = true
+        window.isFloatingPanel = true
+        window.level = .floating
+        window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        window.hidesOnDeactivate = false
+        window.becomesKeyOnlyIfNeeded = true
+        window.center()
+        
+        let imageView = NSImageView(frame: window.contentView!.bounds)
+        imageView.image = image
+        imageView.imageScaling = .scaleProportionallyUpOrDown
+        imageView.autoresizingMask = [.width, .height]
+        
+        window.contentView = imageView
+        window.orderFront(nil)
+        
+        tracker.perform(key: "panel.view_full_image", name: "panel.view_full_image") {}
+    }
+
     // All panel actions (button, menu, keyboard, double-click) go through the action state machine (FR23).
 
     func copySelected(via source: String = "button") {

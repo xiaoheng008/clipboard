@@ -70,8 +70,16 @@ struct PanelView: View {
         }
         .onKeyPress(.downArrow) { model.moveSelection(1); return .handled }
         .onKeyPress(.upArrow) { model.moveSelection(-1); return .handled }
-        .onKeyPress(.leftArrow) { model.switchKind(-1); return .handled }
-        .onKeyPress(.rightArrow) { model.switchKind(1); return .handled }
+        .onKeyPress(.leftArrow, phases: .down) { press in
+            if press.modifiers.contains(.command) { model.switchKind(-1) }
+            else { model.moveSelection(-1) }
+            return .handled
+        }
+        .onKeyPress(.rightArrow, phases: .down) { press in
+            if press.modifiers.contains(.command) { model.switchKind(1) }
+            else { model.moveSelection(1) }
+            return .handled
+        }
         .onKeyPress(.return, phases: .down) { press in
             model.pasteSelected(commandHeld: press.modifiers.contains(.command)); return .handled
         }
@@ -291,6 +299,11 @@ struct PreviewPane: View {
                     if row.item.kind == .image, let h = row.item.blobHash {
                         ThumbnailView(hash: h, url: model.service.blobURL(h), maxPixel: 900)
                             .frame(maxWidth: .infinity, maxHeight: 320)
+                            .contentShape(Rectangle())
+                            .onTapGesture {
+                                model.viewFullImage(hash: h)
+                            }
+                            .help("点击查看原图")
                         SimilarStrip(model: model)
                     } else {
                         // Bounded: very large texts show a prefix (full text is still copied).
