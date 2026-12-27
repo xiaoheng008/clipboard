@@ -70,14 +70,14 @@ struct PanelView: View {
         }
         .onKeyPress(.downArrow) { model.moveSelection(1); return .handled }
         .onKeyPress(.upArrow) { model.moveSelection(-1); return .handled }
-        .onKeyPress(.leftArrow, phases: .down) { press in
-            if press.modifiers.contains(.command) { model.switchKind(-1) }
-            else { model.moveSelection(-1) }
+        .onKeyPress(.leftArrow, phases: .down) { _ in
+            if searchFocused { return .ignored }
+            model.moveSelection(-1)
             return .handled
         }
-        .onKeyPress(.rightArrow, phases: .down) { press in
-            if press.modifiers.contains(.command) { model.switchKind(1) }
-            else { model.moveSelection(1) }
+        .onKeyPress(.rightArrow, phases: .down) { _ in
+            if searchFocused { return .ignored }
+            model.moveSelection(1)
             return .handled
         }
         .onKeyPress(.return, phases: .down) { press in

@@ -242,6 +242,7 @@ final class PanelModel {
     /// FR21/22: links and file paths are plain text; while ⌘ is held they turn into blue, clickable links.
     private(set) var commandDown = false
     @ObservationIgnored private var flagsMonitor: Any?
+    @ObservationIgnored private var tabMonitor: Any?
 
     private func startWatchingCommandKey() {
         stopWatchingCommandKey()
@@ -251,6 +252,15 @@ final class PanelModel {
             if self?.commandDown != down { self?.commandDown = down }
             return e
         }
+        // Arrow keys belong to the focused text field. Use Tab / Shift+Tab to
+        // cycle the type tabs instead of stealing any arrow-key combination.
+        tabMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] e in
+            guard e.keyCode == 48 else { return e }   // Tab
+            let mods = e.modifierFlags.intersection([.command, .option, .control, .shift])
+            guard mods.isEmpty || mods == [.shift] else { return e }
+            self?.switchKind(mods.contains(.shift) ? -1 : 1)
+            return nil
+        }
     }
 
     /// Snapshot evidence only (SnapshotRunner): set what the flagsChanged monitor would set while ⌘ is held.
@@ -259,6 +269,8 @@ final class PanelModel {
     private func stopWatchingCommandKey() {
         if let m = flagsMonitor { NSEvent.removeMonitor(m) }
         flagsMonitor = nil
+        if let m = tabMonitor { NSEvent.removeMonitor(m) }
+        tabMonitor = nil
         commandDown = false
     }
 
