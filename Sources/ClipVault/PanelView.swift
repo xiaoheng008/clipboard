@@ -3,6 +3,8 @@ import ClipCore
 import ClipPlatform
 import SwiftUI
 
+private let lightBlueText = Color(red: 0.36, green: 0.62, blue: 0.88)
+
 /// Bounded thumbnail cache (memory only; decoding is downsampled, E7).
 /// Views read `version`, so they re-render when a thumbnail finishes loading.
 /// (No @State: on SDK 27 it is a macro whose plugin ships only with Xcode — lessons L2.)
@@ -217,7 +219,7 @@ struct RowView: View {
         HStack(alignment: .top, spacing: 8) {
             icon.frame(width: 36, height: 36)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).lineLimit(2).font(.system(size: 13))
+                Text(title).lineLimit(2).font(.system(size: 15))
                 metaLine
             }
         }
@@ -232,7 +234,7 @@ struct RowView: View {
             }
             .frame(width: 160, height: 100, alignment: .leading)
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).lineLimit(4).font(.system(size: 12)).foregroundStyle(.secondary)
+                Text(title).lineLimit(4).font(.system(size: 13)).foregroundStyle(.secondary)
                 Spacer(minLength: 0)
                 metaLine
             }
@@ -244,7 +246,7 @@ struct RowView: View {
     private var metaLine: some View {
         HStack(spacing: 6) {
             if row.item.pinned { Image(systemName: "pin.fill").foregroundStyle(.orange) }
-            Text(meta).foregroundStyle(.secondary)
+            Text(meta).foregroundStyle(lightBlueText)
             ForEach(row.sources.sorted { $0.rawValue < $1.rawValue }, id: \.self) { s in
                 Text(badge(s)).padding(.horizontal, 4).background(.quaternary, in: Capsule())
             }
@@ -310,7 +312,7 @@ struct PreviewPane: View {
                         let body = String((detail?.text ?? row.item.preview ?? "").prefix(20_000))
                         // Plain text normally; while ⌘ is held, links / existing file paths become blue and clickable.
                         Text(model.commandDown ? (row.item.kind == .file ? Self.fileLinked(body) : Self.linkified(body)) : AttributedString(body))
-                            .font(.system(size: 12, design: .monospaced))
+                            .font(.system(size: 14, design: .monospaced))
                             .textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         if row.item.kind == .file {
@@ -324,7 +326,7 @@ struct PreviewPane: View {
                     if let ocr = detail?.ocrText, !ocr.isEmpty {
                         Divider()
                         Text("图中文字").font(.caption).foregroundStyle(.secondary)
-                        Text(ocr).font(.system(size: 12)).textSelection(.enabled)
+                        Text(ocr).font(.system(size: 13)).textSelection(.enabled)
                     }
                     if let labels = detail?.labels, !labels.isEmpty {
                         Text("识别标签：\(labels)").font(.caption).foregroundStyle(.secondary)
@@ -388,7 +390,7 @@ struct SimilarStrip: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if !model.similar.isEmpty {
-                Text("相似图片（点击定位到列表）").font(.caption).foregroundStyle(.secondary)
+                Text("相似图片（点击定位到列表）").font(.caption).foregroundStyle(lightBlueText)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(model.similar) { row in
